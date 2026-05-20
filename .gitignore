@@ -1,0 +1,70 @@
+# OS / filesystem noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE personal settings
+.idea/
+.vscode/
+*.iml
+*.code-workspace
+
+# Python caches and tooling output
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+.coverage
+htmlcov/
+
+# Local virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+logs/
+
+# Generated data, database files, and exports
+data/
+datasets/
+exports/
+dumps/
+tmp/
+temp/
+*.csv
+*.tsv
+*.jsonl
+*.parquet
+*.avro
+*.orc
+*.xlsx
+*.xls
+*.sqlite
+*.sqlite3
+*.db
+*.duckdb
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sql.zip
+postgres-data/
+pgdata/
+docker-data/
+
+# Build/package outputs
+build/
+dist/
+*.egg-info/

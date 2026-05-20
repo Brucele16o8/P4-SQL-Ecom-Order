@@ -1,0 +1,17 @@
+GroupAggregate  (cost=436481.59..505532.47 rows=2510941 width=44) (actual time=843.849..1035.945 rows=3 loops=1)
+  Group Key: ((date_trunc('month'::text, order_date))::date)
+  Buffers: shared hit=102 read=45981, temp read=13095 written=13130
+  ->  Sort  (cost=436481.59..442758.94 rows=2510941 width=11) (actual time=747.413..882.643 rows=2500000 loops=1)
+        Sort Key: ((date_trunc('month'::text, order_date))::date)
+        Sort Method: external merge  Disk: 52400kB
+        Buffers: shared hit=102 read=45981, temp read=13095 written=13130
+        ->  Seq Scan on orders  (cost=0.00..83744.12 rows=2510941 width=11) (actual time=106.950..422.706 rows=2500000 loops=1)
+              Buffers: shared hit=99 read=45981
+Planning:
+  Buffers: shared hit=94 read=8
+Planning Time: 0.335 ms
+JIT:
+  Functions: 7
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 0.245 ms (Deform 0.078 ms), Inlining 68.933 ms, Optimization 13.978 ms, Emission 14.672 ms, Total 97.828 ms
+Execution Time: 1050.142 ms

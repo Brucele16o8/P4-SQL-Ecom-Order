@@ -1,0 +1,38 @@
+Sort  (cost=17735.53..17735.78 rows=100 width=67) (actual time=198.027..200.154 rows=100 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=24 read=7846
+  ->  Finalize GroupAggregate  (cost=17705.62..17732.21 rows=100 width=67) (actual time=197.856..200.117 rows=100 loops=1)
+        Group Key: s.seller_id
+        Buffers: shared hit=24 read=7846
+        ->  Gather Merge  (cost=17705.62..17728.96 rows=200 width=67) (actual time=197.850..200.014 rows=300 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=24 read=7846
+              ->  Sort  (cost=16705.60..16705.85 rows=100 width=67) (actual time=171.222..171.228 rows=100 loops=3)
+                    Sort Key: s.seller_id
+                    Sort Method: quicksort  Memory: 37kB
+                    Buffers: shared hit=24 read=7846
+                    Worker 0:  Sort Method: quicksort  Memory: 37kB
+                    Worker 1:  Sort Method: quicksort  Memory: 37kB
+                    ->  Partial HashAggregate  (cost=16701.03..16702.28 rows=100 width=67) (actual time=171.163..171.181 rows=100 loops=3)
+                          Group Key: s.seller_id
+                          Batches: 1  Memory Usage: 80kB
+                          Buffers: shared hit=10 read=7846
+                          Worker 0:  Batches: 1  Memory Usage: 80kB
+                          Worker 1:  Batches: 1  Memory Usage: 80kB
+                          ->  Hash Join  (cost=3.25..14070.65 rows=350717 width=34) (actual time=0.129..105.593 rows=280604 loops=3)
+                                Hash Cond: (o.seller_id = s.seller_id)
+                                Buffers: shared hit=10 read=7846
+                                ->  Parallel Seq Scan on orders_p_2025_10 o  (cost=0.00..13107.75 rows=350717 width=11) (actual time=0.072..57.778 rows=280604 loops=3)
+                                      Filter: ((order_date >= '2025-10-01 00:00:00'::timestamp without time zone) AND (order_date < '2025-11-01 00:00:00'::timestamp without time zone))
+                                      Buffers: shared hit=1 read=7846
+                                ->  Hash  (cost=2.00..2.00 rows=100 width=27) (actual time=0.030..0.030 rows=100 loops=3)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 14kB
+                                      Buffers: shared hit=3
+                                      ->  Seq Scan on seller s  (cost=0.00..2.00 rows=100 width=27) (actual time=0.010..0.016 rows=100 loops=3)
+                                            Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=36 read=7
+Planning Time: 6.294 ms
+Execution Time: 200.295 ms

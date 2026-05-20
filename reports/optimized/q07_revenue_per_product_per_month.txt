@@ -1,0 +1,46 @@
+Incremental Sort  (cost=770617.94..2220157.36 rows=8648514 width=70) (actual time=2513.258..2866.114 rows=1038 loops=1)
+  Sort Key: ((date_trunc('month'::text, oi.order_date))::date), (sum(oi.subtotal)) DESC
+  Presorted Key: ((date_trunc('month'::text, oi.order_date))::date)
+  Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 29kB  Peak Memory: 29kB
+  Pre-sorted Groups: 3  Sort Method: quicksort  Average Memory: 50kB  Peak Memory: 50kB
+  Buffers: shared hit=16241 read=82417, temp read=113226 written=113411
+  ->  Finalize GroupAggregate  (cost=770616.44..1952038.28 rows=8648514 width=70) (actual time=2270.822..2865.643 rows=1038 loops=1)
+        Group Key: ((date_trunc('month'::text, oi.order_date))::date), p.product_id
+        Buffers: shared hit=16241 read=82417, temp read=113226 written=113411
+        ->  Gather Merge  (cost=770616.44..1710600.59 rows=7207096 width=70) (actual time=2270.706..2864.879 rows=2076 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=16241 read=82417, temp read=113226 written=113411
+              ->  Partial GroupAggregate  (cost=769616.42..877722.86 rows=3603548 width=70) (actual time=2099.738..2470.503 rows=692 loops=3)
+                    Group Key: ((date_trunc('month'::text, oi.order_date))::date), p.product_id
+                    Buffers: shared hit=16241 read=82417, temp read=113226 written=113411
+                    ->  Sort  (cost=769616.42..778625.29 rows=3603548 width=40) (actual time=2099.336..2283.813 rows=2882838 loops=3)
+                          Sort Key: ((date_trunc('month'::text, oi.order_date))::date), p.product_id
+                          Sort Method: external merge  Disk: 149208kB
+                          Buffers: shared hit=16241 read=82417, temp read=113226 written=113411
+                          Worker 0:  Sort Method: external merge  Disk: 152040kB
+                          Worker 1:  Sort Method: external merge  Disk: 151760kB
+                          ->  Hash Join  (cost=331.00..180101.27 rows=3603548 width=40) (actual time=171.464..1097.844 rows=2882838 loops=3)
+                                Hash Cond: (oi.product_id = p.product_id)
+                                Buffers: shared hit=16153 read=82417
+                                ->  Parallel Append  (cost=0.00..152289.21 rows=3603547 width=22) (actual time=169.864..554.954 rows=2882838 loops=3)
+                                      Buffers: shared hit=15819 read=82417
+                                      ->  Parallel Seq Scan on order_items_p_2025_08 oi_1  (cost=0.00..45248.63 rows=1214363 width=22) (actual time=52.711..129.627 rows=971490 loops=3)
+                                            Buffers: shared hit=773 read=32332
+                                      ->  Parallel Seq Scan on order_items_p_2025_10 oi_3  (cost=0.00..45214.95 rows=1213495 width=22) (actual time=82.471..194.341 rows=1456194 loops=2)
+                                            Buffers: shared hit=7670 read=25410
+                                      ->  Parallel Seq Scan on order_items_p_2025_09 oi_2  (cost=0.00..43807.89 rows=1175689 width=22) (actual time=186.691..401.472 rows=2821654 loops=1)
+                                            Buffers: shared hit=7376 read=24675
+                                ->  Hash  (cost=206.00..206.00 rows=10000 width=26) (actual time=1.511..1.512 rows=10000 loops=3)
+                                      Buckets: 16384  Batches: 1  Memory Usage: 703kB
+                                      Buffers: shared hit=318
+                                      ->  Seq Scan on product p  (cost=0.00..206.00 rows=10000 width=26) (actual time=0.061..0.695 rows=10000 loops=3)
+                                            Buffers: shared hit=318
+Planning:
+  Buffers: shared hit=21
+Planning Time: 0.267 ms
+JIT:
+  Functions: 60
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 2.490 ms (Deform 0.858 ms), Inlining 177.609 ms, Optimization 115.844 ms, Emission 216.188 ms, Total 512.130 ms
+Execution Time: 2872.835 ms

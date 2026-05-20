@@ -1,0 +1,10 @@
+# Compatibility export for tools that do not use uv.
+# Prefer uv for this project:
+#   uv sync
+#   uv run ecom-order-bench --help
+faker>=24.0.0,<40
+psycopg[binary,pool]>=3.2.0,<4
+python-dotenv>=1.0.1,<2
+rich>=13.7.1,<15
+typer>=0.12.0,<1
+pytest>=8.0.0,<10

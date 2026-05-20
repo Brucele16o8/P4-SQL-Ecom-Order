@@ -1,0 +1,23 @@
+name: ecommerce-order-pipeline
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: ecommerce-order-pipeline-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ecom_order_bench
+    ports:
+      # Use 5434 on the Mac host to avoid conflicts with local PostgreSQL containers.
+      - "5434:5432"
+    volumes:
+      - ecom_order_bench_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecom_order_bench"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ecom_order_bench_pgdata:

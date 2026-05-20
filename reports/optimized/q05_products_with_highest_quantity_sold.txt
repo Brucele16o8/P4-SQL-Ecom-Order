@@ -1,0 +1,49 @@
+Limit  (cost=193824.14..193824.19 rows=20 width=66) (actual time=1209.641..1215.628 rows=20 loops=1)
+  Buffers: shared hit=16085 read=82486
+  ->  Sort  (cost=193824.14..193849.14 rows=10000 width=66) (actual time=1205.100..1211.085 rows=20 loops=1)
+        Sort Key: (sum(oi.quantity)) DESC
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=16085 read=82486
+        ->  Finalize GroupAggregate  (cost=190899.55..193558.04 rows=10000 width=66) (actual time=1203.857..1210.991 rows=346 loops=1)
+              Group Key: p.product_id
+              Buffers: shared hit=16082 read=82486
+              ->  Gather Merge  (cost=190899.55..193233.04 rows=20000 width=66) (actual time=1203.834..1210.273 rows=1038 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=16082 read=82486
+                    ->  Sort  (cost=189899.52..189924.52 rows=10000 width=66) (actual time=1190.354..1191.037 rows=346 loops=3)
+                          Sort Key: p.product_id
+                          Sort Method: quicksort  Memory: 67kB
+                          Buffers: shared hit=16082 read=82486
+                          Worker 0:  Sort Method: quicksort  Memory: 67kB
+                          Worker 1:  Sort Method: quicksort  Memory: 67kB
+                          ->  Partial HashAggregate  (cost=189110.14..189235.14 rows=10000 width=66) (actual time=1189.971..1190.221 rows=346 loops=3)
+                                Group Key: p.product_id
+                                Batches: 1  Memory Usage: 657kB
+                                Buffers: shared hit=16068 read=82486
+                                Worker 0:  Batches: 1  Memory Usage: 657kB
+                                Worker 1:  Batches: 1  Memory Usage: 657kB
+                                ->  Hash Join  (cost=331.00..162083.53 rows=3603548 width=36) (actual time=5.258..843.997 rows=2882838 loops=3)
+                                      Hash Cond: (oi.product_id = p.product_id)
+                                      Buffers: shared hit=16068 read=82486
+                                      ->  Parallel Append  (cost=0.00..152289.21 rows=3603547 width=14) (actual time=3.248..470.948 rows=2882838 loops=3)
+                                            Buffers: shared hit=15750 read=82486
+                                            ->  Parallel Seq Scan on order_items_p_2025_08 oi_1  (cost=0.00..45248.63 rows=1214363 width=14) (actual time=1.773..103.381 rows=971490 loops=3)
+                                                  Buffers: shared hit=760 read=32345
+                                            ->  Parallel Seq Scan on order_items_p_2025_10 oi_3  (cost=0.00..45214.95 rows=1213495 width=14) (actual time=2.545..155.800 rows=1456194 loops=2)
+                                                  Buffers: shared hit=7606 read=25474
+                                            ->  Parallel Seq Scan on order_items_p_2025_09 oi_2  (cost=0.00..43807.89 rows=1175689 width=14) (actual time=0.039..339.193 rows=2821654 loops=1)
+                                                  Buffers: shared hit=7384 read=24667
+                                      ->  Hash  (cost=206.00..206.00 rows=10000 width=26) (actual time=1.960..1.961 rows=10000 loops=3)
+                                            Buckets: 16384  Batches: 1  Memory Usage: 703kB
+                                            Buffers: shared hit=318
+                                            ->  Seq Scan on product p  (cost=0.00..206.00 rows=10000 width=26) (actual time=0.029..0.804 rows=10000 loops=3)
+                                                  Buffers: shared hit=318
+Planning:
+  Buffers: shared hit=111 read=11
+Planning Time: 0.345 ms
+JIT:
+  Functions: 58
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 1.332 ms (Deform 0.512 ms), Inlining 0.000 ms, Optimization 0.666 ms, Emission 13.846 ms, Total 15.844 ms
+Execution Time: 1216.095 ms
