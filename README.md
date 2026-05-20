@@ -68,7 +68,7 @@ psycopg 3
 Typer CLI
 PostgreSQL 17
 Docker Compose
-DataGrip
+pgAdmin 4
 ```
 
 ## Database Connection
@@ -78,7 +78,7 @@ The Docker Compose project is named `ecommerce-order-pipeline`. The PostgreSQL
 container is named `ecommerce-order-pipeline-postgres` and uses the official
 `postgres:17` image.
 
-Use these settings in DataGrip:
+Use these settings in pgAdmin 4 or another PostgreSQL client:
 
 ```text
 Host:     localhost
@@ -262,25 +262,70 @@ reports/functions/report_samples.md
 This contains sample outputs from the monthly revenue, daily revenue, seller
 performance, top products per brand, and order status summary reports.
 
-## How To Check In DataGrip
+## How To Check In pgAdmin 4
 
-Create a PostgreSQL data source with:
+pgAdmin 4 is a popular free GUI for PostgreSQL. To inspect this project:
+
+1. Open pgAdmin 4.
+2. Right-click **Servers**.
+3. Select **Register > Server**.
+4. In the **General** tab, set **Name** to `ecommerce-order-pipeline`.
+5. In the **Connection** tab, use:
 
 ```text
-Host: localhost
-Port: 5434
+Host name/address: localhost
+Port:              5434
+Maintenance DB:    ecom_order_bench
+Username:          postgres
+Password:          postgres
+```
+
+After connecting, expand:
+
+```text
+Servers
+  ecommerce-order-pipeline
+    Databases
+      ecom_order_bench
+        Schemas
+          public
+            Tables
+```
+
+To run SQL checks, right-click `ecom_order_bench`, choose **Query Tool**, and
+run the queries below.
+
+## How To Check In DataGrip
+
+DataGrip is another common PostgreSQL client, especially for JetBrains users.
+To inspect this project:
+
+1. Open DataGrip.
+2. Click **+**.
+3. Select **Data Source > PostgreSQL**.
+4. Use these connection settings:
+
+```text
+Host:     localhost
+Port:     5434
 Database: ecom_order_bench
-User: postgres
+User:     postgres
 Password: postgres
 ```
 
-Then expand:
+5. Click **Test Connection**.
+6. If DataGrip asks to download the PostgreSQL driver, allow it.
+7. Click **OK**.
+
+After connecting, expand:
 
 ```text
 ecom_order_bench
   public
     tables
 ```
+
+Open a query console for `ecom_order_bench` and run the same checks below.
 
 Useful checks:
 

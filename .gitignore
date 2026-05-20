@@ -36,7 +36,8 @@ ENV/
 *.log
 logs/
 
-# Generated data, database files, and exports
+# Generated reports, data, database files, and exports
+reports/
 data/
 datasets/
 exports/
