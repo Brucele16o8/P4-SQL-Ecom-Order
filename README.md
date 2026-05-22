@@ -20,10 +20,14 @@ promotion_product
 The completed transaction dataset contains:
 
 ```text
-orders:      2,500,000 rows
-order_items: 8,648,514 rows
+orders:      2,500,000 rows by default
+order_items: 7,500,000 to 10,000,000 rows at default scale
 date range:  2025-08-01 to 2025-10-31
 ```
+
+The exact `order_items` count changes on each generation run because every
+order receives either 3 or 4 items. The source of truth for a completed run is
+`reports/project04_requirements_check.md`.
 
 ## Architecture
 
@@ -171,11 +175,11 @@ uv run ecom-order-bench create-unpartitioned
 uv run ecom-order-bench generate-orders
 uv run ecom-order-bench generate-items
 uv run ecom-order-bench validate
-uv run ecom-order-bench validation-report
 uv run ecom-order-bench benchmark-baseline
 uv run ecom-order-bench create-partitioned
 uv run ecom-order-bench load-partitioned
 uv run ecom-order-bench create-indexes
+uv run ecom-order-bench validation-report
 uv run ecom-order-bench benchmark-optimized
 uv run ecom-order-bench create-reports
 uv run ecom-order-bench run-report-examples

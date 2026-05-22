@@ -28,11 +28,16 @@ Generated data validation is saved in `reports/validation_summary.md`.
 The requirement-by-requirement pass/fail checklist is saved in
 `reports/project04_requirements_check.md`.
 
-Actual generated volume:
+Exact generated volume is intentionally not hardcoded in the committed report
+because each run randomly chooses either 3 or 4 items per order. The generated
+artifact `reports/project04_requirements_check.md` is the source of truth for
+the current run.
+
+Expected valid volume:
 
 ```text
-orders:       2,500,000
-order_items:  8,749,364
+orders:       2,500,000 to 3,000,000
+order_items:  3 to 4 items per order
 ```
 
 Validation result:
@@ -103,20 +108,16 @@ The project benchmarks these required queries:
 
 Baseline plans are saved under `reports/baseline/`.
 Optimized plans are saved under `reports/optimized/`.
-The comparison table is generated at `reports/comparison.md`.
+The before/after comparison table is generated at `reports/comparison.md` by
+running:
 
-### Performance before and after partitioning and indexes
+```bash
+uv run ecom-order-bench compare
+```
 
-| # | Benchmark query | Before: unpartitioned execution | After: partitioned + indexed execution | Change | Speedup | Result |
-|---:|---|---:|---:|---:|---:|---|
-| 1 | Total revenue per month | 1026.622 ms | 1114.986 ms | 8.61% slower | 0.92x | Slower |
-| 2 | Orders filtered by seller and September date range | 58.261 ms | 39.202 ms | 32.71% faster | 1.49x | Faster |
-| 3 | Order items filtered by product_id | 115.786 ms | 227.418 ms | 96.41% slower | 0.51x | Slower |
-| 4 | Order with highest total_amount | 163.572 ms | 0.093 ms | 99.94% faster | 1758.84x | Faster |
-| 5 | Products with highest quantity sold | 1129.008 ms | 1586.985 ms | 40.56% slower | 0.71x | Slower |
-| 6 | Orders by seller in October | 131.953 ms | 95.081 ms | 27.94% faster | 1.39x | Faster |
-| 7 | Revenue per product per month | 2524.030 ms | 2892.127 ms | 14.58% slower | 0.87x | Slower |
-| 8 | Products sold per seller | 4374.413 ms | 3499.568 ms | 20.00% faster | 1.25x | Faster |
+The generated table includes the baseline execution time, optimized execution
+time, percentage change, speedup, result label, and optimization evidence for
+all 8 required queries.
 
 The comparison shows the largest improvement for finding the highest-value
 order because the optimized version uses `orders_p(total_amount DESC)` with
@@ -154,9 +155,13 @@ uv run ecom-order-bench benchmark-baseline
 uv run ecom-order-bench create-partitioned
 uv run ecom-order-bench load-partitioned
 uv run ecom-order-bench create-indexes
+uv run ecom-order-bench validation-report
 uv run ecom-order-bench benchmark-optimized
 uv run ecom-order-bench create-reports
+uv run ecom-order-bench run-report-examples
 uv run ecom-order-bench compare
+uv run ecom-order-bench report-samples
+uv run ecom-order-bench requirements-check
 ```
 
 After running the workflow, attach or present the saved `EXPLAIN ANALYZE`

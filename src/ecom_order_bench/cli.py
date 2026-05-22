@@ -203,9 +203,13 @@ def full_local_demo() -> None:
     run_sql_file("06_create_partitioned_tables.sql", settings)
     run_sql_file("07_load_partitioned_from_unpartitioned.sql", settings)
     run_sql_file("08_create_indexes.sql", settings)
+    write_validation_summary(settings)
     run_benchmark_file("09_optimized_queries.sql", output_group="optimized", use_partitioned=True)
     run_sql_file("10_report_functions.sql", settings)
+    run_sql_file("11_report_examples.sql", settings)
+    write_report_samples(settings)
     build_comparison_markdown()
+    write_project04_requirements_check(settings)
 
 
 def main() -> None:

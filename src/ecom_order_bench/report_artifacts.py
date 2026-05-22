@@ -43,13 +43,22 @@ def write_validation_summary(settings: Settings | None = None) -> Path:
             "Row Counts",
             ["table_name", "row_count"],
             """
-            SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders
-            UNION ALL
-            SELECT 'order_items', COUNT(*) FROM order_items
-            UNION ALL
-            SELECT 'orders_p', COUNT(*) FROM orders_p
-            UNION ALL
-            SELECT 'order_items_p', COUNT(*) FROM order_items_p;
+            WITH row_counts AS (
+                SELECT 1 AS sort_order, 'orders'::TEXT AS table_name, COUNT(*) AS row_count
+                FROM orders
+                UNION ALL
+                SELECT 2, 'order_items'::TEXT, COUNT(*)
+                FROM order_items
+                UNION ALL
+                SELECT 3, 'orders_p'::TEXT, COUNT(*)
+                FROM orders_p
+                UNION ALL
+                SELECT 4, 'order_items_p'::TEXT, COUNT(*)
+                FROM order_items_p
+            )
+            SELECT table_name, row_count
+            FROM row_counts
+            ORDER BY sort_order;
             """,
         ),
         (
@@ -109,7 +118,8 @@ def write_validation_summary(settings: Settings | None = None) -> Path:
         ),
     ]
 
-    lines = ["# Validation summary", ""]
+    generated_at = datetime.now().isoformat(timespec="seconds")
+    lines = ["# Validation summary", "", f"Generated at: `{generated_at}`", ""]
     with get_connection(resolved) as conn:
         with conn.cursor() as cur:
             for title, headers, sql in queries:
@@ -299,6 +309,15 @@ def write_project04_requirements_check(settings: Settings | None = None) -> Path
                 """,
             )[0]
 
+    comparison_path = REPORTS_DIR / "comparison.md"
+    comparison_text = comparison_path.read_text(encoding="utf-8") if comparison_path.exists() else ""
+    comparison_report_complete = (
+        comparison_path.exists()
+        and "Benchmark queries compared | 8" in comparison_text
+        and "## Before and after table" in comparison_text
+        and "MISSING" not in comparison_text
+    )
+
     checks = [
         (
             "Orders volume is between 2.5M and 3M",
@@ -356,6 +375,12 @@ def write_project04_requirements_check(settings: Settings | None = None) -> Path
             "8 baseline and 8 optimized plan files",
             f"baseline={baseline_plan_count}; optimized={optimized_plan_count}",
             baseline_plan_count == 8 and optimized_plan_count == 8,
+        ),
+        (
+            "Comparison report generated",
+            "reports/comparison.md contains 8 complete before/after rows",
+            "complete" if comparison_report_complete else "missing or incomplete",
+            comparison_report_complete,
         ),
         (
             "Dynamic report functions/procedure exist",
