@@ -37,6 +37,7 @@ ENV/
 logs/
 
 # Generated reports, data, database files, and exports
+phase_zips/
 reports/
 data/
 datasets/

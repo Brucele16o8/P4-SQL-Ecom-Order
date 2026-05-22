@@ -32,7 +32,7 @@ Actual generated volume:
 
 ```text
 orders:       2,500,000
-order_items:  8,648,514
+order_items:  8,749,364
 ```
 
 Validation result:
@@ -105,10 +105,24 @@ Baseline plans are saved under `reports/baseline/`.
 Optimized plans are saved under `reports/optimized/`.
 The comparison table is generated at `reports/comparison.md`.
 
+### Performance before and after partitioning and indexes
+
+| # | Benchmark query | Before: unpartitioned execution | After: partitioned + indexed execution | Change | Speedup | Result |
+|---:|---|---:|---:|---:|---:|---|
+| 1 | Total revenue per month | 1026.622 ms | 1114.986 ms | 8.61% slower | 0.92x | Slower |
+| 2 | Orders filtered by seller and September date range | 58.261 ms | 39.202 ms | 32.71% faster | 1.49x | Faster |
+| 3 | Order items filtered by product_id | 115.786 ms | 227.418 ms | 96.41% slower | 0.51x | Slower |
+| 4 | Order with highest total_amount | 163.572 ms | 0.093 ms | 99.94% faster | 1758.84x | Faster |
+| 5 | Products with highest quantity sold | 1129.008 ms | 1586.985 ms | 40.56% slower | 0.71x | Slower |
+| 6 | Orders by seller in October | 131.953 ms | 95.081 ms | 27.94% faster | 1.39x | Faster |
+| 7 | Revenue per product per month | 2524.030 ms | 2892.127 ms | 14.58% slower | 0.87x | Slower |
+| 8 | Products sold per seller | 4374.413 ms | 3499.568 ms | 20.00% faster | 1.25x | Faster |
+
 The comparison shows the largest improvement for finding the highest-value
-order because the optimized version uses `orders_p(total_amount DESC)`. Selective
-seller/date and product filters also improve. Full-table aggregate queries may
-not improve because they still need to scan all generated rows.
+order because the optimized version uses `orders_p(total_amount DESC)` with
+`LIMIT 1`. Selective seller/date queries also improve because PostgreSQL can
+prune monthly partitions and use the seller/date index. Full-table aggregate
+queries may not improve because they still need to scan all generated rows.
 
 ## 7. Report functions
 
