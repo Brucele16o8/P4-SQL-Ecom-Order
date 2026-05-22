@@ -343,11 +343,14 @@ SELECT COUNT(*) FROM order_items_p;
 Expected:
 
 ```text
-orders:       2500000
-order_items:  8648514
-orders_p:     2500000
-order_items_p:8648514
+orders:        2500000 by default
+order_items:   between 7500000 and 10000000 at default scale
+orders_p:      should match orders
+order_items_p: should match order_items
 ```
+
+The exact `order_items` and `order_items_p` counts change on each run because
+each order receives either 3 or 4 items.
 
 Check date range:
 
