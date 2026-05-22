@@ -36,9 +36,8 @@ ENV/
 *.log
 logs/
 
-# Generated reports, data, database files, and exports
+# Learning materials, data, database files, and exports
 phase_zips/
-reports/
 data/
 datasets/
 exports/

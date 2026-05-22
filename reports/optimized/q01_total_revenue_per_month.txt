@@ -1,0 +1,23 @@
+GroupAggregate  (cost=424432.71..493182.71 rows=2500000 width=44) (actual time=896.045..1108.606 rows=3 loops=1)
+  Group Key: ((date_trunc('month'::text, orders_p.order_date))::date)
+  Buffers: shared hit=259 read=23052, temp read=13132 written=13167
+  ->  Sort  (cost=424432.71..430682.71 rows=2500000 width=11) (actual time=785.490..909.612 rows=2500000 loops=1)
+        Sort Key: ((date_trunc('month'::text, orders_p.order_date))::date)
+        Sort Method: external merge  Disk: 52552kB
+        Buffers: shared hit=259 read=23052, temp read=13132 written=13167
+        ->  Append  (cost=0.00..73308.00 rows=2500000 width=11) (actual time=5.612..482.675 rows=2500000 loops=1)
+              Buffers: shared hit=256 read=23052
+              ->  Seq Scan on orders_p_2025_08 orders_p_1  (cost=0.00..20509.48 rows=843232 width=11) (actual time=5.611..122.510 rows=843232 loops=1)
+                    Buffers: shared hit=128 read=7733
+              ->  Seq Scan on orders_p_2025_09 orders_p_2  (cost=0.00..19811.60 rows=814507 width=11) (actual time=0.062..113.194 rows=814507 loops=1)
+                    Buffers: shared hit=64 read=7530
+              ->  Seq Scan on orders_p_2025_10 orders_p_3  (cost=0.00..20486.92 rows=842261 width=11) (actual time=0.056..122.430 rows=842261 loops=1)
+                    Buffers: shared hit=64 read=7789
+Planning:
+  Buffers: shared hit=449
+Planning Time: 0.973 ms
+JIT:
+  Functions: 11
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 0.453 ms (Deform 0.148 ms), Inlining 0.000 ms, Optimization 0.223 ms, Emission 5.295 ms, Total 5.971 ms
+Execution Time: 1124.170 ms

@@ -1,0 +1,27 @@
+Append  (cost=97.20..58262.64 rows=24829 width=36) (actual time=2.048..258.378 rows=25384 loops=1)
+  Buffers: shared hit=25 read=22449
+  ->  Bitmap Heap Scan on order_items_p_2025_08 order_items_p_1  (cost=97.20..19586.03 rows=8358 width=36) (actual time=2.048..107.135 rows=8603 loops=1)
+        Recheck Cond: (product_id = 5370)
+        Heap Blocks: exact=7592
+        Buffers: shared hit=9 read=7593
+        ->  Bitmap Index Scan on order_items_p_2025_08_product_id_idx  (cost=0.00..95.12 rows=8358 width=0) (actual time=0.799..0.800 rows=8603 loops=1)
+              Index Cond: (product_id = 5370)
+              Buffers: shared hit=9 read=1
+  ->  Bitmap Heap Scan on order_items_p_2025_09 order_items_p_2  (cost=91.07..18927.45 rows=8083 width=36) (actual time=1.287..75.727 rows=8302 loops=1)
+        Recheck Cond: (product_id = 5370)
+        Heap Blocks: exact=7361
+        Buffers: shared hit=8 read=7363
+        ->  Bitmap Index Scan on order_items_p_2025_09_product_id_idx  (cost=0.00..89.05 rows=8083 width=0) (actual time=0.659..0.659 rows=8302 loops=1)
+              Index Cond: (product_id = 5370)
+              Buffers: shared hit=8 read=2
+  ->  Bitmap Heap Scan on order_items_p_2025_10 order_items_p_3  (cost=97.44..19625.01 rows=8388 width=36) (actual time=1.403..73.537 rows=8479 loops=1)
+        Recheck Cond: (product_id = 5370)
+        Heap Blocks: exact=7491
+        Buffers: shared hit=8 read=7493
+        ->  Bitmap Index Scan on order_items_p_2025_10_product_id_idx  (cost=0.00..95.34 rows=8388 width=0) (actual time=0.737..0.737 rows=8479 loops=1)
+              Index Cond: (product_id = 5370)
+              Buffers: shared hit=8 read=2
+Planning:
+  Buffers: shared hit=356 read=2
+Planning Time: 0.581 ms
+Execution Time: 259.525 ms
