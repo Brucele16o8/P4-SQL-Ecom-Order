@@ -1,6 +1,6 @@
 # Validation summary
 
-Generated at: `2026-05-22T21:53:42`
+Generated at: `2026-05-28T20:59:26`
 
 ## Row Counts
 
@@ -24,6 +24,7 @@ Generated at: `2026-05-22T21:53:42`
 | --- | --- |
 | wrong_total_orders | 0 |
 | wrong_seller_items | 0 |
+| wrong_order_item_dates | 0 |
 
 ## Date Range
 

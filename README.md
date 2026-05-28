@@ -168,9 +168,14 @@ uv run ecom-order-bench create-demo-master
 uv run ecom-order-bench seed-demo-master
 ```
 
+If you are using existing Project 3 master tables, run `check-existing` once
+before generating transactions. It verifies row counts and adds missing
+`is_active`/audit columns required by the Project 4 generator.
+
 Run the full Project 04 workflow:
 
 ```bash
+uv run ecom-order-bench check-existing
 uv run ecom-order-bench create-unpartitioned
 uv run ecom-order-bench generate-orders
 uv run ecom-order-bench generate-items
@@ -192,6 +197,8 @@ The application default and `.env.example` use:
 
 ```text
 TARGET_ORDERS=2500000
+ORDER_START_DATE=2025-08-01
+ORDER_END_DATE=2025-11-01
 DB_SSLMODE=prefer
 ```
 
@@ -219,6 +226,7 @@ This file checks:
 - each order has 3 to 4 items
 - product seller matches order seller
 - order totals match item subtotals
+- order item dates match parent order dates
 - order dates are within August 1, 2025 to October 31, 2025
 - monthly partitions exist
 - partitioned tables contain the same row counts
@@ -391,6 +399,21 @@ Expected result:
 wrong_total_orders = 0
 ```
 
+Check order item dates:
+
+```sql
+SELECT COUNT(*) AS wrong_order_item_dates
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id
+WHERE oi.order_date <> o.order_date;
+```
+
+Expected result:
+
+```text
+wrong_order_item_dates = 0
+```
+
 Check seller consistency:
 
 ```sql
@@ -473,5 +496,5 @@ Current verification:
 
 ```text
 ruff:   All checks passed
-pytest: 1 passed
+pytest: 2 passed
 ```

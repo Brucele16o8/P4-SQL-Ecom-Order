@@ -35,7 +35,7 @@ CREATE TABLE order_items_p (
     order_date TIMESTAMP NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price NUMERIC(10,2) NOT NULL CHECK (unit_price >= 0),
-    subtotal NUMERIC(12,2) NOT NULL CHECK (subtotal >= 0),
+    subtotal NUMERIC(12,2) GENERATED ALWAYS AS (quantity * unit_price) STORED,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (order_item_id, order_date),
     FOREIGN KEY (order_id, order_date) REFERENCES orders_p(order_id, order_date)

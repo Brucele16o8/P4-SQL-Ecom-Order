@@ -8,7 +8,14 @@ SELECT
     COALESCE(p.price, 0)::NUMERIC(10,2) AS price,
     ROW_NUMBER() OVER (PARTITION BY p.seller_id ORDER BY p.product_id) AS product_position,
     COUNT(*) OVER (PARTITION BY p.seller_id) AS product_count
-FROM product p;
+FROM product p
+JOIN seller s ON s.seller_id = p.seller_id
+JOIN brand b ON b.brand_id = p.brand_id
+JOIN category c ON c.category_id = p.category_id
+WHERE p.is_active
+  AND s.is_active
+  AND b.is_active
+  AND c.is_active;
 
 CREATE INDEX tmp_idx_products_by_seller
 ON tmp_products_by_seller (seller_id, product_position);
@@ -17,7 +24,7 @@ CREATE TEMP TABLE tmp_seller_product_counts AS
 SELECT
     seller_id,
     COUNT(*)::INT AS product_count
-FROM product
+FROM tmp_products_by_seller
 GROUP BY seller_id
 HAVING COUNT(*) >= 4;
 
@@ -30,7 +37,6 @@ INSERT INTO order_items (
     order_date,
     quantity,
     unit_price,
-    subtotal,
     created_at
 )
 SELECT
@@ -39,7 +45,6 @@ SELECT
     o.order_date,
     q.quantity,
     p.price AS unit_price,
-    (q.quantity * p.price)::NUMERIC(12,2) AS subtotal,
     CURRENT_TIMESTAMP AS created_at
 FROM orders o
 JOIN tmp_seller_product_counts spc

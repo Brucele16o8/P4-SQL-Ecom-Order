@@ -32,6 +32,8 @@ class Settings:
     demo_promotion_links: int
     faker_locale: str
     faker_seed: int
+    order_start_date: str
+    order_end_date: str
     benchmark_seller_id: int
     benchmark_product_id: int
 
@@ -55,26 +57,35 @@ class Settings:
             demo_promotion_links=_int_env("DEMO_PROMOTION_LINKS", 2_000),
             faker_locale=os.getenv("FAKER_LOCALE", "en_AU"),
             faker_seed=_int_env("FAKER_SEED", 42),
+            order_start_date=os.getenv("ORDER_START_DATE", "2025-08-01"),
+            order_end_date=os.getenv("ORDER_END_DATE", "2025-11-01"),
             benchmark_seller_id=_int_env("BENCHMARK_SELLER_ID", 1),
             benchmark_product_id=_int_env("BENCHMARK_PRODUCT_ID", 1),
         )
 
-    @property
-    def conninfo(self) -> str:
-        """Return a psycopg-compatible PostgreSQL connection string."""
-        return (
-            f"host={self.db_host} "
-            f"port={self.db_port} "
-            f"dbname={self.db_name} "
-            f"user={self.db_user} "
-            f"password={self.db_password} "
-            f"sslmode={self.db_sslmode}"
-        )
+    def get_conninfo_dict(self) -> dict[str, str | int]:
+        """Return psycopg connection parameters without building a password-bearing string."""
+        return {
+            "host": self.db_host,
+            "port": self.db_port,
+            "dbname": self.db_name,
+            "user": self.db_user,
+            "password": self.db_password,
+            "sslmode": self.db_sslmode,
+        }
+
+    def get_safe_conninfo(self) -> dict[str, str | int]:
+        """Return connection parameters safe for logs and error messages."""
+        safe_info = self.get_conninfo_dict()
+        safe_info["password"] = "***"
+        return safe_info
 
     def template_values(self) -> dict[str, str]:
         """Return environment values available to SQL templates."""
         return {
             "TARGET_ORDERS": str(self.target_orders),
+            "ORDER_START_DATE": self.order_start_date,
+            "ORDER_END_DATE": self.order_end_date,
             "BENCHMARK_SELLER_ID": str(self.benchmark_seller_id),
             "BENCHMARK_PRODUCT_ID": str(self.benchmark_product_id),
         }

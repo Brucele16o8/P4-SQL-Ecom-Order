@@ -11,9 +11,16 @@ INSERT INTO orders (
 WITH seller_pool AS (
     SELECT array_agg(seller_id ORDER BY seller_id) AS seller_ids
     FROM (
-        SELECT seller_id
-        FROM product
-        GROUP BY seller_id
+        SELECT p.seller_id
+        FROM product p
+        JOIN seller s ON s.seller_id = p.seller_id
+        JOIN brand b ON b.brand_id = p.brand_id
+        JOIN category c ON c.category_id = p.category_id
+        WHERE p.is_active
+          AND s.is_active
+          AND b.is_active
+          AND c.is_active
+        GROUP BY p.seller_id
         HAVING COUNT(*) >= 4
     ) eligible_sellers
 ), generated AS (
@@ -25,8 +32,10 @@ WITH seller_pool AS (
     FROM generate_series(1, {{TARGET_ORDERS}}::BIGINT) AS gs(n)
 )
 SELECT
-    TIMESTAMP '2025-08-01'
-        + generated.date_r * (TIMESTAMP '2025-11-01' - TIMESTAMP '2025-08-01') AS order_date,
+    TIMESTAMP '{{ORDER_START_DATE}}'
+        + generated.date_r * (
+            TIMESTAMP '{{ORDER_END_DATE}}' - TIMESTAMP '{{ORDER_START_DATE}}'
+        ) AS order_date,
     seller_pool.seller_ids[
         1 + floor(generated.seller_r * array_length(seller_pool.seller_ids, 1))::INT
     ] AS seller_id,

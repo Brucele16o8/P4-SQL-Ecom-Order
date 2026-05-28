@@ -21,8 +21,11 @@ The project used a hybrid approach:
 - Each order receives either 3 or 4 order items.
 - Each order item product is selected from products owned by the same seller as
   the order.
-- `orders.total_amount` is updated from the sum of its related item subtotals.
-- `order_date` values are distributed from `2025-08-01` through `2025-10-31`.
+- `order_items.subtotal` is a stored generated column calculated from quantity
+  and unit price.
+- `orders.total_amount` is updated from the sum of its generated item subtotals.
+- `order_date` values default to the range `2025-08-01` through `2025-10-31`
+  and can be configured with `ORDER_START_DATE` and `ORDER_END_DATE`.
 
 Generated data validation is saved in `reports/validation_summary.md`.
 The requirement-by-requirement pass/fail checklist is saved in
@@ -45,6 +48,7 @@ Validation result:
 ```text
 wrong_total_orders: 0
 wrong_seller_items: 0
+wrong_order_item_dates: 0
 ```
 
 ## 3. Tables
@@ -147,6 +151,7 @@ The project satisfies the functional SQL requirements once the full workflow has
 been run against PostgreSQL. The completed workflow for this submission was:
 
 ```bash
+uv run ecom-order-bench check-existing
 uv run ecom-order-bench create-unpartitioned
 uv run ecom-order-bench generate-orders
 uv run ecom-order-bench generate-items

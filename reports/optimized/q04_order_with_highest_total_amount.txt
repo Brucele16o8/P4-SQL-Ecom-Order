@@ -1,15 +1,15 @@
-Limit  (cost=1.30..1.38 rows=1 width=36) (actual time=0.421..0.422 rows=1 loops=1)
+Limit  (cost=1.30..1.38 rows=1 width=36) (actual time=14.325..14.326 rows=1 loops=1)
   Buffers: shared read=12
-  ->  Merge Append  (cost=1.30..193078.72 rows=2500000 width=36) (actual time=0.420..0.421 rows=1 loops=1)
+  ->  Merge Append  (cost=1.30..193078.72 rows=2500000 width=36) (actual time=14.323..14.324 rows=1 loops=1)
         Sort Key: orders_p.total_amount DESC
         Buffers: shared read=12
-        ->  Index Scan using orders_p_2025_08_total_amount_idx on orders_p_2025_08 orders_p_1  (cost=0.42..54220.93 rows=843232 width=36) (actual time=0.138..0.138 rows=1 loops=1)
+        ->  Index Scan using orders_p_2025_08_total_amount_idx on orders_p_2025_08 orders_p_1  (cost=0.42..54220.93 rows=843232 width=36) (actual time=12.659..12.659 rows=1 loops=1)
               Buffers: shared read=4
-        ->  Index Scan using orders_p_2025_09_total_amount_idx on orders_p_2025_09 orders_p_2  (cost=0.42..52382.00 rows=814507 width=36) (actual time=0.129..0.129 rows=1 loops=1)
+        ->  Index Scan using orders_p_2025_09_total_amount_idx on orders_p_2025_09 orders_p_2  (cost=0.42..52382.00 rows=814507 width=36) (actual time=0.650..0.650 rows=1 loops=1)
               Buffers: shared read=4
-        ->  Index Scan using orders_p_2025_10_total_amount_idx on orders_p_2025_10 orders_p_3  (cost=0.42..54163.73 rows=842261 width=36) (actual time=0.150..0.150 rows=1 loops=1)
+        ->  Index Scan using orders_p_2025_10_total_amount_idx on orders_p_2025_10 orders_p_3  (cost=0.42..54163.73 rows=842261 width=36) (actual time=1.010..1.010 rows=1 loops=1)
               Buffers: shared read=4
 Planning:
   Buffers: shared hit=18 read=4
-Planning Time: 0.188 ms
-Execution Time: 0.515 ms
+Planning Time: 0.135 ms
+Execution Time: 14.362 ms

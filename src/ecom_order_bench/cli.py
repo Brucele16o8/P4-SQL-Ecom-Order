@@ -19,6 +19,38 @@ from ecom_order_bench.sql_runner import list_sql_files, run_sql_file
 app = typer.Typer(help="EcomOrderBench command line interface")
 console = Console()
 
+SMALL_FLOW_SQL_STEPS = [
+    "00_check_existing_tables.sql",
+    "01_create_unpartitioned_tables.sql",
+    "02_generate_orders.sql",
+    "03_generate_order_items.sql",
+    "04_validate_data.sql",
+]
+
+DEMO_TRANSACTION_SQL_STEPS = [
+    "01_create_unpartitioned_tables.sql",
+    "02_generate_orders.sql",
+    "03_generate_order_items.sql",
+    "04_validate_data.sql",
+]
+
+PARTITION_SQL_STEPS = [
+    "06_create_partitioned_tables.sql",
+    "07_load_partitioned_from_unpartitioned.sql",
+    "08_create_indexes.sql",
+]
+
+REPORT_SQL_STEPS = [
+    "10_report_functions.sql",
+    "11_report_examples.sql",
+]
+
+
+def _execute_workflow(settings: Settings, steps: list[str]) -> None:
+    """Execute a sequence of SQL files with shared settings."""
+    for step_file in steps:
+        run_sql_file(step_file, settings)
+
 
 @app.command()
 def info() -> None:
@@ -116,11 +148,7 @@ def requirements_check() -> None:
 def small_flow() -> None:
     """Run the normal small-data flow against existing master data."""
     settings = Settings.from_env()
-    run_sql_file("00_check_existing_tables.sql", settings)
-    run_sql_file("01_create_unpartitioned_tables.sql", settings)
-    run_sql_file("02_generate_orders.sql", settings)
-    run_sql_file("03_generate_order_items.sql", settings)
-    run_sql_file("04_validate_data.sql", settings)
+    _execute_workflow(settings, SMALL_FLOW_SQL_STEPS)
 
 
 @app.command("demo-flow")
@@ -129,10 +157,8 @@ def demo_flow() -> None:
     settings = Settings.from_env()
     run_sql_file("00a_create_demo_master_tables.sql", settings)
     seed_demo_master_data(settings)
-    run_sql_file("01_create_unpartitioned_tables.sql", settings)
-    run_sql_file("02_generate_orders.sql", settings)
-    run_sql_file("03_generate_order_items.sql", settings)
-    run_sql_file("04_validate_data.sql", settings)
+    run_sql_file("00_check_existing_tables.sql", settings)
+    _execute_workflow(settings, DEMO_TRANSACTION_SQL_STEPS)
 
 
 @app.command("benchmark-baseline")
@@ -195,18 +221,13 @@ def full_local_demo() -> None:
     settings = Settings.from_env()
     run_sql_file("00a_create_demo_master_tables.sql", settings)
     seed_demo_master_data(settings)
-    run_sql_file("01_create_unpartitioned_tables.sql", settings)
-    run_sql_file("02_generate_orders.sql", settings)
-    run_sql_file("03_generate_order_items.sql", settings)
-    run_sql_file("04_validate_data.sql", settings)
+    run_sql_file("00_check_existing_tables.sql", settings)
+    _execute_workflow(settings, DEMO_TRANSACTION_SQL_STEPS)
     run_benchmark_file("05_baseline_queries.sql", output_group="baseline", use_partitioned=False)
-    run_sql_file("06_create_partitioned_tables.sql", settings)
-    run_sql_file("07_load_partitioned_from_unpartitioned.sql", settings)
-    run_sql_file("08_create_indexes.sql", settings)
+    _execute_workflow(settings, PARTITION_SQL_STEPS)
     write_validation_summary(settings)
     run_benchmark_file("09_optimized_queries.sql", output_group="optimized", use_partitioned=True)
-    run_sql_file("10_report_functions.sql", settings)
-    run_sql_file("11_report_examples.sql", settings)
+    _execute_workflow(settings, REPORT_SQL_STEPS)
     write_report_samples(settings)
     build_comparison_markdown()
     write_project04_requirements_check(settings)

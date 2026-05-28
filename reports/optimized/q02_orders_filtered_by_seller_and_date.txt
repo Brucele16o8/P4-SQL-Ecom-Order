@@ -1,15 +1,15 @@
-Sort  (cost=8867.88..8888.79 rows=8362 width=36) (actual time=57.167..57.521 rows=8302 loops=1)
+Sort  (cost=8867.88..8888.79 rows=8362 width=36) (actual time=40.179..40.604 rows=8302 loops=1)
   Sort Key: orders_p.order_date
   Sort Method: quicksort  Memory: 836kB
-  Buffers: shared hit=66 read=5012
-  ->  Bitmap Heap Scan on orders_p_2025_09 orders_p  (cost=239.04..8323.11 rows=8362 width=36) (actual time=1.288..55.125 rows=8302 loops=1)
+  Buffers: shared hit=90 read=4988
+  ->  Bitmap Heap Scan on orders_p_2025_09 orders_p  (cost=239.04..8323.11 rows=8362 width=36) (actual time=5.136..38.602 rows=8302 loops=1)
         Recheck Cond: ((seller_id = 70) AND (order_date >= '2025-09-01 00:00:00'::timestamp without time zone) AND (order_date < '2025-10-01 00:00:00'::timestamp without time zone))
         Heap Blocks: exact=5040
-        Buffers: shared hit=63 read=5012
-        ->  Bitmap Index Scan on orders_p_2025_09_seller_id_order_date_idx  (cost=0.00..236.95 rows=8362 width=0) (actual time=0.848..0.848 rows=8302 loops=1)
+        Buffers: shared hit=87 read=4988
+        ->  Bitmap Index Scan on orders_p_2025_09_seller_id_order_date_idx  (cost=0.00..236.95 rows=8362 width=0) (actual time=4.709..4.709 rows=8302 loops=1)
               Index Cond: ((seller_id = 70) AND (order_date >= '2025-09-01 00:00:00'::timestamp without time zone) AND (order_date < '2025-10-01 00:00:00'::timestamp without time zone))
               Buffers: shared read=35
 Planning:
-  Buffers: shared hit=54 read=7
-Planning Time: 0.374 ms
-Execution Time: 57.743 ms
+  Buffers: shared hit=53 read=8
+Planning Time: 1.253 ms
+Execution Time: 40.856 ms

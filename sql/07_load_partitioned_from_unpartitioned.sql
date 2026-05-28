@@ -25,7 +25,6 @@ INSERT INTO order_items_p (
     order_date,
     quantity,
     unit_price,
-    subtotal,
     created_at
 )
 SELECT
@@ -35,7 +34,6 @@ SELECT
     order_date,
     quantity,
     unit_price,
-    subtotal,
     created_at
 FROM order_items;
 

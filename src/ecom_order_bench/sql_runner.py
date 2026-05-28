@@ -41,9 +41,9 @@ def run_sql_file(file_name: str, settings: Settings | None = None, values: dict[
 
     console.print(f"[bold cyan]Running SQL:[/bold cyan] {file_name}")
     with get_connection(resolved) as conn:
-        conn.autocommit = True
-        with conn.cursor() as cur:
-            cur.execute(sql_text)
+        with conn.transaction():
+            with conn.cursor() as cur:
+                cur.execute(sql_text)
     console.print(f"[green]Finished:[/green] {file_name}")
 
 

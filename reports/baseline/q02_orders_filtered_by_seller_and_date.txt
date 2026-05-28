@@ -1,18 +1,18 @@
-Gather Merge  (cost=65672.30..66532.66 rows=7374 width=36) (actual time=72.007..74.808 rows=8302 loops=1)
+Gather Merge  (cost=65672.30..66532.66 rows=7374 width=36) (actual time=51.166..53.942 rows=8302 loops=1)
   Workers Planned: 2
   Workers Launched: 2
-  Buffers: shared hit=555 read=45600
-  ->  Sort  (cost=64672.27..64681.49 rows=3687 width=36) (actual time=57.646..57.801 rows=2767 loops=3)
+  Buffers: shared hit=206 read=45949
+  ->  Sort  (cost=64672.27..64681.49 rows=3687 width=36) (actual time=44.109..44.241 rows=2767 loops=3)
         Sort Key: order_date
-        Sort Method: quicksort  Memory: 252kB
-        Buffers: shared hit=555 read=45600
-        Worker 0:  Sort Method: quicksort  Memory: 243kB
-        Worker 1:  Sort Method: quicksort  Memory: 245kB
-        ->  Parallel Seq Scan on orders  (cost=0.00..64453.85 rows=3687 width=36) (actual time=16.591..57.002 rows=2767 loops=3)
+        Sort Method: quicksort  Memory: 274kB
+        Buffers: shared hit=206 read=45949
+        Worker 0:  Sort Method: quicksort  Memory: 233kB
+        Worker 1:  Sort Method: quicksort  Memory: 234kB
+        ->  Parallel Seq Scan on orders  (cost=0.00..64453.85 rows=3687 width=36) (actual time=0.040..43.596 rows=2767 loops=3)
               Filter: ((order_date >= '2025-09-01 00:00:00'::timestamp without time zone) AND (order_date < '2025-10-01 00:00:00'::timestamp without time zone) AND (seller_id = 70))
               Rows Removed by Filter: 830566
-              Buffers: shared hit=483 read=45600
+              Buffers: shared hit=134 read=45949
 Planning:
-  Buffers: shared hit=31
-Planning Time: 0.258 ms
-Execution Time: 75.113 ms
+  Buffers: shared hit=29 read=2
+Planning Time: 0.121 ms
+Execution Time: 54.196 ms

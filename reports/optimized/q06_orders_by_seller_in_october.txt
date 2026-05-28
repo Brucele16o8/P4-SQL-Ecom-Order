@@ -1,38 +1,38 @@
-Sort  (cost=17747.21..17747.46 rows=100 width=67) (actual time=137.819..139.288 rows=100 loops=1)
+Sort  (cost=17747.21..17747.46 rows=100 width=67) (actual time=99.886..101.156 rows=100 loops=1)
   Sort Key: (count(*)) DESC
   Sort Method: quicksort  Memory: 31kB
   Buffers: shared hit=24 read=7852
-  ->  Finalize GroupAggregate  (cost=17717.30..17743.89 rows=100 width=67) (actual time=137.675..139.268 rows=100 loops=1)
+  ->  Finalize GroupAggregate  (cost=17717.30..17743.89 rows=100 width=67) (actual time=99.773..101.138 rows=100 loops=1)
         Group Key: s.seller_id
         Buffers: shared hit=24 read=7852
-        ->  Gather Merge  (cost=17717.30..17740.64 rows=200 width=67) (actual time=137.662..139.190 rows=300 loops=1)
+        ->  Gather Merge  (cost=17717.30..17740.64 rows=200 width=67) (actual time=99.768..101.067 rows=300 loops=1)
               Workers Planned: 2
               Workers Launched: 2
               Buffers: shared hit=24 read=7852
-              ->  Sort  (cost=16717.28..16717.53 rows=100 width=67) (actual time=130.027..130.032 rows=100 loops=3)
+              ->  Sort  (cost=16717.28..16717.53 rows=100 width=67) (actual time=92.701..92.706 rows=100 loops=3)
                     Sort Key: s.seller_id
                     Sort Method: quicksort  Memory: 37kB
                     Buffers: shared hit=24 read=7852
                     Worker 0:  Sort Method: quicksort  Memory: 37kB
                     Worker 1:  Sort Method: quicksort  Memory: 37kB
-                    ->  Partial HashAggregate  (cost=16712.71..16713.96 rows=100 width=67) (actual time=129.980..129.998 rows=100 loops=3)
+                    ->  Partial HashAggregate  (cost=16712.71..16713.96 rows=100 width=67) (actual time=92.660..92.676 rows=100 loops=3)
                           Group Key: s.seller_id
                           Batches: 1  Memory Usage: 80kB
                           Buffers: shared hit=10 read=7852
                           Worker 0:  Batches: 1  Memory Usage: 80kB
                           Worker 1:  Batches: 1  Memory Usage: 80kB
-                          ->  Hash Join  (cost=3.25..14080.64 rows=350942 width=34) (actual time=0.059..92.790 rows=280754 loops=3)
+                          ->  Hash Join  (cost=3.25..14080.64 rows=350942 width=34) (actual time=0.090..58.604 rows=280754 loops=3)
                                 Hash Cond: (o.seller_id = s.seller_id)
                                 Buffers: shared hit=10 read=7852
-                                ->  Parallel Seq Scan on orders_p_2025_10 o  (cost=0.00..13117.13 rows=350942 width=11) (actual time=0.020..62.263 rows=280754 loops=3)
+                                ->  Parallel Seq Scan on orders_p_2025_10 o  (cost=0.00..13117.13 rows=350942 width=11) (actual time=0.025..29.634 rows=280754 loops=3)
                                       Filter: ((order_date >= '2025-10-01 00:00:00'::timestamp without time zone) AND (order_date < '2025-11-01 00:00:00'::timestamp without time zone))
                                       Buffers: shared hit=1 read=7852
-                                ->  Hash  (cost=2.00..2.00 rows=100 width=27) (actual time=0.026..0.026 rows=100 loops=3)
+                                ->  Hash  (cost=2.00..2.00 rows=100 width=27) (actual time=0.050..0.050 rows=100 loops=3)
                                       Buckets: 1024  Batches: 1  Memory Usage: 14kB
                                       Buffers: shared hit=3
-                                      ->  Seq Scan on seller s  (cost=0.00..2.00 rows=100 width=27) (actual time=0.012..0.017 rows=100 loops=3)
+                                      ->  Seq Scan on seller s  (cost=0.00..2.00 rows=100 width=27) (actual time=0.010..0.040 rows=100 loops=3)
                                             Buffers: shared hit=3
 Planning:
-  Buffers: shared hit=33 read=10
-Planning Time: 0.767 ms
-Execution Time: 139.317 ms
+  Buffers: shared hit=32 read=11
+Planning Time: 1.198 ms
+Execution Time: 101.244 ms

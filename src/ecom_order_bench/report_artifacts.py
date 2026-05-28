@@ -92,7 +92,12 @@ def write_validation_summary(settings: Settings | None = None) -> Path:
             FROM order_items oi
             JOIN orders o ON o.order_id = oi.order_id
             JOIN product p ON p.product_id = oi.product_id
-            WHERE p.seller_id <> o.seller_id;
+            WHERE p.seller_id <> o.seller_id
+            UNION ALL
+            SELECT 'wrong_order_item_dates', COUNT(*)
+            FROM order_items oi
+            JOIN orders o ON o.order_id = oi.order_id
+            WHERE oi.order_date <> o.order_date;
             """,
         ),
         (
@@ -143,39 +148,48 @@ def write_report_samples(settings: Settings | None = None) -> Path:
         (
             "Monthly Revenue Report",
             ["month", "total_orders", "total_quantity", "total_revenue"],
-            "SELECT * FROM report_monthly_revenue('2025-08-01', '2025-11-01');",
+            (
+                "SELECT * FROM report_monthly_revenue("
+                f"'{resolved.order_start_date}', '{resolved.order_end_date}');"
+            ),
         ),
         (
             "Daily Revenue Report",
             ["date", "total_orders", "total_quantity", "total_revenue"],
-            """
-            SELECT *
-            FROM report_daily_revenue('2025-09-01', '2025-09-08', NULL)
-            LIMIT 20;
-            """,
+            (
+                "SELECT * "
+                f"FROM report_daily_revenue('{resolved.order_start_date}', "
+                f"'{resolved.order_end_date}', NULL) "
+                "LIMIT 20;"
+            ),
         ),
         (
             "Seller Performance Report",
             ["seller_id", "seller_name", "total_orders", "total_quantity", "total_revenue"],
-            """
-            SELECT *
-            FROM report_seller_performance('2025-08-01', '2025-11-01', NULL, NULL)
-            LIMIT 20;
-            """,
+            (
+                "SELECT * "
+                f"FROM report_seller_performance('{resolved.order_start_date}', "
+                f"'{resolved.order_end_date}', NULL, NULL) "
+                "LIMIT 20;"
+            ),
         ),
         (
             "Top Products Per Brand",
             ["brand_id", "brand_name", "product_id", "product_name", "total_quantity", "total_revenue"],
-            """
-            SELECT *
-            FROM report_top_products_per_brand('2025-09-01', '2025-10-01', NULL, 3)
-            LIMIT 30;
-            """,
+            (
+                "SELECT * "
+                f"FROM report_top_products_per_brand('{resolved.order_start_date}', "
+                f"'{resolved.order_end_date}', NULL, 3) "
+                "LIMIT 30;"
+            ),
         ),
         (
             "Order Status Summary",
             ["status", "total_orders", "total_revenue"],
-            "SELECT * FROM report_order_status_summary('2025-08-01', '2025-11-01', NULL, NULL);",
+            (
+                "SELECT * FROM report_order_status_summary("
+                f"'{resolved.order_start_date}', '{resolved.order_end_date}', NULL, NULL);"
+            ),
         ),
     ]
 
@@ -206,8 +220,8 @@ def write_project04_requirements_check(settings: Settings | None = None) -> Path
     resolved = settings or Settings.from_env()
     output_path = REPORTS_DIR / "project04_requirements_check.md"
 
-    expected_start = datetime(2025, 8, 1)
-    expected_end_exclusive = datetime(2025, 11, 1)
+    expected_start = datetime.fromisoformat(resolved.order_start_date)
+    expected_end_exclusive = datetime.fromisoformat(resolved.order_end_date)
 
     with get_connection(resolved) as conn:
         with conn.cursor() as cur:
@@ -254,6 +268,15 @@ def write_project04_requirements_check(settings: Settings | None = None) -> Path
                     GROUP BY order_id
                 ) x ON x.order_id = o.order_id
                 WHERE o.total_amount <> x.calculated_total;
+                """,
+            )[0]
+            wrong_order_item_dates = _fetch_one(
+                cur,
+                """
+                SELECT COUNT(*)
+                FROM order_items oi
+                JOIN orders o ON o.order_id = oi.order_id
+                WHERE oi.order_date <> o.order_date;
                 """,
             )[0]
             partition_summary = _fetch_one(
@@ -344,8 +367,14 @@ def write_project04_requirements_check(settings: Settings | None = None) -> Path
             wrong_total_orders == 0,
         ),
         (
+            "Order item dates match parent order dates",
+            "0 mismatched order item dates",
+            f"{wrong_order_item_dates:,}",
+            wrong_order_item_dates == 0,
+        ),
+        (
             "Order dates are in the required range",
-            "2025-08-01 <= order_date < 2025-11-01",
+            f"{resolved.order_start_date} <= order_date < {resolved.order_end_date}",
             f"{min_date} to {max_date}",
             expected_start <= min_date and max_date < expected_end_exclusive,
         ),

@@ -1,16 +1,16 @@
-Gather  (cost=1000.00..151762.07 rows=24944 width=36) (actual time=4.311..176.606 rows=25384 loops=1)
+Gather  (cost=1000.00..151762.07 rows=24944 width=36) (actual time=2.688..124.888 rows=25384 loops=1)
   Workers Planned: 2
   Workers Launched: 2
-  Buffers: shared hit=416 read=101241
-  ->  Parallel Seq Scan on order_items  (cost=0.00..148267.67 rows=10393 width=36) (actual time=3.363..163.159 rows=8461 loops=3)
+  Buffers: shared hit=96 read=101561
+  ->  Parallel Seq Scan on order_items  (cost=0.00..148267.67 rows=10393 width=36) (actual time=2.849..114.918 rows=8461 loops=3)
         Filter: (product_id = 5370)
         Rows Removed by Filter: 2974706
-        Buffers: shared hit=416 read=101241
+        Buffers: shared hit=96 read=101561
 Planning:
-  Buffers: shared hit=34
-Planning Time: 0.130 ms
+  Buffers: shared hit=33 read=1
+Planning Time: 0.186 ms
 JIT:
   Functions: 12
   Options: Inlining false, Optimization false, Expressions true, Deforming true
-  Timing: Generation 0.725 ms (Deform 0.251 ms), Inlining 0.000 ms, Optimization 0.639 ms, Emission 9.223 ms, Total 10.587 ms
-Execution Time: 178.072 ms
+  Timing: Generation 0.417 ms (Deform 0.170 ms), Inlining 0.000 ms, Optimization 0.340 ms, Emission 5.891 ms, Total 6.648 ms
+Execution Time: 125.881 ms

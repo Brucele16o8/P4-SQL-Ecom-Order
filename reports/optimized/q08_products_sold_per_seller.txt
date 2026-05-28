@@ -1,49 +1,49 @@
-Sort  (cost=1947187.77..1947188.02 rows=100 width=75) (actual time=4236.136..4253.638 rows=100 loops=1)
+Sort  (cost=1947187.77..1947188.02 rows=100 width=75) (actual time=4357.203..4369.747 rows=100 loops=1)
   Sort Key: (sum(oi.subtotal)) DESC
   Sort Method: quicksort  Memory: 32kB
-  Buffers: shared hit=16330 read=85782, temp read=119205 written=119398
-  ->  GroupAggregate  (cost=815371.06..1947184.45 rows=100 width=75) (actual time=2488.668..4253.475 rows=100 loops=1)
+  Buffers: shared hit=16304 read=85808, temp read=119206 written=119399
+  ->  GroupAggregate  (cost=815371.06..1947184.45 rows=100 width=75) (actual time=2454.422..4369.535 rows=100 loops=1)
         Group Key: s.seller_id
-        Buffers: shared hit=16330 read=85782, temp read=119205 written=119398
-        ->  Gather Merge  (cost=815371.06..1857688.17 rows=8949503 width=41) (actual time=2474.634..3565.548 rows=8949503 loops=1)
+        Buffers: shared hit=16304 read=85808, temp read=119206 written=119399
+        ->  Gather Merge  (cost=815371.06..1857688.17 rows=8949503 width=41) (actual time=2440.671..3673.061 rows=8949503 loops=1)
               Workers Planned: 2
               Workers Launched: 2
-              Buffers: shared hit=16330 read=85782, temp read=119205 written=119398
-              ->  Sort  (cost=814371.04..823693.44 rows=3728960 width=41) (actual time=2453.368..2735.522 rows=2983168 loops=3)
+              Buffers: shared hit=16304 read=85808, temp read=119206 written=119399
+              ->  Sort  (cost=814371.04..823693.44 rows=3728960 width=41) (actual time=2410.224..2722.220 rows=2983168 loops=3)
                     Sort Key: s.seller_id, oi.product_id
-                    Sort Method: external merge  Disk: 155256kB
-                    Buffers: shared hit=16330 read=85782, temp read=119205 written=119398
-                    Worker 0:  Sort Method: external merge  Disk: 160896kB
-                    Worker 1:  Sort Method: external merge  Disk: 160720kB
-                    ->  Hash Join  (cost=334.25..177923.68 rows=3728960 width=41) (actual time=93.072..1506.849 rows=2983168 loops=3)
+                    Sort Method: external merge  Disk: 160168kB
+                    Buffers: shared hit=16304 read=85808, temp read=119206 written=119399
+                    Worker 0:  Sort Method: external merge  Disk: 155480kB
+                    Worker 1:  Sort Method: external merge  Disk: 161240kB
+                    ->  Hash Join  (cost=334.25..177923.68 rows=3728960 width=41) (actual time=89.361..1371.592 rows=2983168 loops=3)
                           Hash Cond: (p.seller_id = s.seller_id)
-                          Buffers: shared hit=16258 read=85782
-                          ->  Hash Join  (cost=331.00..167717.06 rows=3728960 width=18) (actual time=1.274..1130.084 rows=2983168 loops=3)
+                          Buffers: shared hit=16232 read=85808
+                          ->  Hash Join  (cost=331.00..167717.06 rows=3728960 width=18) (actual time=1.315..972.573 rows=2983168 loops=3)
                                 Hash Cond: (oi.product_id = p.product_id)
-                                Buffers: shared hit=16195 read=85782
-                                ->  Parallel Append  (cost=0.00..157593.39 rows=3728959 width=14) (actual time=0.064..781.669 rows=2983168 loops=3)
-                                      Buffers: shared hit=15877 read=85782
-                                      ->  Parallel Seq Scan on order_items_p_2025_08 oi_1  (cost=0.00..46869.49 rows=1257849 width=14) (actual time=0.047..603.495 rows=3018838 loops=1)
-                                            Buffers: shared hit=854 read=33437
-                                      ->  Parallel Seq Scan on order_items_p_2025_10 oi_3  (cost=0.00..46821.48 rows=1256548 width=14) (actual time=0.083..561.831 rows=3015716 loops=1)
-                                            Buffers: shared hit=7598 read=26658
-                                      ->  Parallel Seq Scan on order_items_p_2025_09 oi_2  (cost=0.00..45257.62 rows=1214562 width=14) (actual time=0.065..230.236 rows=971650 loops=3)
-                                            Buffers: shared hit=7425 read=25687
-                                ->  Hash  (cost=206.00..206.00 rows=10000 width=8) (actual time=1.199..1.200 rows=10000 loops=3)
+                                Buffers: shared hit=16169 read=85808
+                                ->  Parallel Append  (cost=0.00..157593.39 rows=3728959 width=14) (actual time=0.041..550.654 rows=2983168 loops=3)
+                                      Buffers: shared hit=15851 read=85808
+                                      ->  Parallel Seq Scan on order_items_p_2025_08 oi_1  (cost=0.00..46869.49 rows=1257849 width=14) (actual time=0.045..363.896 rows=3018838 loops=1)
+                                            Buffers: shared hit=911 read=33380
+                                      ->  Parallel Seq Scan on order_items_p_2025_10 oi_3  (cost=0.00..46821.48 rows=1256548 width=14) (actual time=0.376..135.621 rows=1005239 loops=3)
+                                            Buffers: shared hit=7560 read=26696
+                                      ->  Parallel Seq Scan on order_items_p_2025_09 oi_2  (cost=0.00..45257.62 rows=1214562 width=14) (actual time=0.029..370.288 rows=2914949 loops=1)
+                                            Buffers: shared hit=7380 read=25732
+                                ->  Hash  (cost=206.00..206.00 rows=10000 width=8) (actual time=1.261..1.262 rows=10000 loops=3)
                                       Buckets: 16384  Batches: 1  Memory Usage: 519kB
                                       Buffers: shared hit=318
-                                      ->  Seq Scan on product p  (cost=0.00..206.00 rows=10000 width=8) (actual time=0.017..0.557 rows=10000 loops=3)
+                                      ->  Seq Scan on product p  (cost=0.00..206.00 rows=10000 width=8) (actual time=0.013..0.567 rows=10000 loops=3)
                                             Buffers: shared hit=318
-                          ->  Hash  (cost=2.00..2.00 rows=100 width=27) (actual time=91.748..91.750 rows=100 loops=3)
+                          ->  Hash  (cost=2.00..2.00 rows=100 width=27) (actual time=87.992..87.993 rows=100 loops=3)
                                 Buckets: 1024  Batches: 1  Memory Usage: 14kB
                                 Buffers: shared hit=3
-                                ->  Seq Scan on seller s  (cost=0.00..2.00 rows=100 width=27) (actual time=0.028..0.035 rows=100 loops=3)
+                                ->  Seq Scan on seller s  (cost=0.00..2.00 rows=100 width=27) (actual time=87.970..87.977 rows=100 loops=3)
                                       Buffers: shared hit=3
 Planning:
   Buffers: shared hit=18 read=1
-Planning Time: 1.028 ms
+Planning Time: 1.560 ms
 JIT:
-  Functions: 66
+  Functions: 69
   Options: Inlining true, Optimization true, Expressions true, Deforming true
-  Timing: Generation 4.174 ms (Deform 2.120 ms), Inlining 122.245 ms, Optimization 80.833 ms, Emission 72.227 ms, Total 279.479 ms
-Execution Time: 4263.133 ms
+  Timing: Generation 4.579 ms (Deform 1.620 ms), Inlining 102.816 ms, Optimization 93.205 ms, Emission 68.074 ms, Total 268.674 ms
+Execution Time: 4379.487 ms

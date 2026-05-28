@@ -34,6 +34,13 @@ JOIN orders o ON o.order_id = oi.order_id
 JOIN product p ON p.product_id = oi.product_id
 WHERE p.seller_id <> o.seller_id;
 
+-- Order item date must match its parent order date.
+SELECT
+    COUNT(*) AS wrong_order_item_dates
+FROM order_items oi
+JOIN orders o ON o.order_id = oi.order_id
+WHERE oi.order_date <> o.order_date;
+
 -- Date range check.
 SELECT
     MIN(order_date) AS min_order_date,
